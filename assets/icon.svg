@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="ss-tile-bg" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5B53F6"/>
+      <stop offset="52%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#272182"/>
+    </linearGradient>
+    <radialGradient id="ss-screen-glow" cx="64" cy="24" r="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C7D2FE" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#C7D2FE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ss-rim" x1="64" y1="16" x2="64" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+    </linearGradient>
+    <clipPath id="ss-tile-clip">
+      <rect x="16" y="16" width="96" height="96" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <!-- Main 96x96 icon tile centered in 128x128 canvas (16px transparent margin on every side) -->
+  <rect x="16" y="16" width="96" height="96" rx="22" fill="url(#ss-tile-bg)"/>
+  <rect x="16" y="16" width="96" height="96" rx="22" fill="url(#ss-screen-glow)" clip-path="url(#ss-tile-clip)"/>
+  <rect x="16.75" y="16.75" width="94.5" height="94.5" rx="21.25" stroke="url(#ss-rim)" stroke-width="1.5"/>
+
+  <!-- Upper stacked caption line: source subtitle (muted, segmented) -->
+  <rect x="32" y="45" width="40" height="11" rx="5.5" fill="#C7D2FE" fill-opacity="0.52"/>
+  <rect x="78" y="45" width="18" height="11" rx="5.5" fill="#C7D2FE" fill-opacity="0.52"/>
+
+  <!-- Lower stacked caption line: translated into your language (Studio dot + crisp white caption bar) -->
+  <circle cx="39" cy="74" r="7" fill="#FAFAFA"/>
+  <rect x="52" y="67" width="44" height="14" rx="7" fill="#FAFAFA"/>
+</svg>

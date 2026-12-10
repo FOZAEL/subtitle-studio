@@ -1,105 +1,192 @@
-# Subtitle Studio
+<div align="center">
 
-One Chrome extension that combines three tools into a single flow:
+<img src="assets/banner.png" alt="Subtitle Studio" width="100%" />
 
-**Detect & download subtitles → translate them with Gemini AI → load them onto the video.**
+<br />
+<br />
 
-Built from:
-- `raw-subtitle-downloader` — network subtitle detection & capture (webRequest, page interception, elevated DevTools capture)
-- `ai-subtitle-translator` — Gemini-powered SRT/VTT translation (parser, batcher, translator modules)
-- the "Local Subtitle Injector" userscript — now a content script behind the on-page dock
+**Any video, your language.**  
+Detect the subtitles a video page already uses, translate them with AI, and load them straight onto the player in one click.
+
+<p>
+  <a href="https://github.com/FOZAEL/subtitle-studio/releases/latest">
+    <img src="https://img.shields.io/github/v/release/FOZAEL/subtitle-studio?style=flat-square&color=4F46E5&label=Release" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/FOZAEL/subtitle-studio/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/FOZAEL/subtitle-studio/ci.yml?style=flat-square&label=CI" alt="CI Status" />
+  </a>
+  <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-0A0A0A?style=flat-square" alt="Chrome Manifest V3" />
+  <img src="https://img.shields.io/badge/API%20Keys-Local%20Only-1A1A1A?style=flat-square" alt="Local API Keys Only" />
+</p>
+
+<p>
+  <a href="#install">Install</a> ·
+  <a href="#showcase">Showcase</a> ·
+  <a href="#how-it-works">How It Works</a> ·
+  <a href="#privacy--per-site-control">Privacy</a> ·
+  <a href="#building--releasing">Build &amp; Release</a>
+</p>
+
+</div>
+
+---
+
+<p align="center">
+  <img src="assets/screenshot-1.png" alt="Any video, your language — translated Spanish subtitles loaded on the video player alongside the on-video card" width="100%" />
+</p>
+
+## Why Subtitle Studio
+
+Subtitle Studio brings subtitle detection, context-aware AI translation, and direct video playback tools into one quiet, minimalist Chrome extension—working on the page's own `<video>` player rather than a fixed list of websites.
+
+- **Automatic subtitle detection** — inspects network subtitle requests by URL, `Content-Type`, or file content (WebVTT, SRT, ASS/SSA, TTML/DFXP, JSON/XML caption APIs), including inside embedded players, while automatically skipping seek-bar thumbnail preview tracks.
+- **One-click on-video translation** — translate captured subtitles directly from a floating card above the player with live batch progress, or open the full Translator Studio for fine-grained control.
+- **Context-aware AI batches** — carries previous lines across batches to keep character names, tone, and phrasing consistent from start to finish; supports resumable runs and automatic rate-limit retries.
+- **Audio-to-subtitles fallback** — no subtitle file on the video? Generate captions from audio with your own ElevenLabs key, then translate and load them automatically.
+- **Better viewing for the same video** — optional real-time GPU upscaling (Anime4K-based WebGL shaders), HDR-style output, and a distraction-free Exclusive Player.
+- **Private & opt-in by site** — on-page tools run **only on sites you explicitly add**. API keys stay in local browser storage with no accounts, analytics, or intermediary servers.
+
+---
+
+## Showcase
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="assets/screenshot-2.png" alt="Finds the page's own subtitles" width="100%" />
+      <p align="center"><sub><strong>Finds the page’s own subtitles</strong> — lists detected VTT/SRT tracks and saved AI translations right in the popup.</sub></p>
+    </td>
+    <td width="50%">
+      <img src="assets/screenshot-3.png" alt="Translate in one click" width="100%" />
+      <p align="center"><sub><strong>Translate in one click</strong> — start translation directly on the player and track batch progress live.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="assets/screenshot-4.png" alt="Tune every translation" width="100%" />
+      <p align="center"><sub><strong>Tune every translation</strong> — choose target language, AI model, batch size, or drop local files in Translator Studio.</sub></p>
+    </td>
+    <td width="50%">
+      <img src="assets/screenshot-5.png" alt="Only on sites you add" width="100%" />
+      <p align="center"><sub><strong>Only on sites you add</strong> — one-time per-site prompt, removable site list, and device-only API key storage.</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
 
 ## Install
 
-### From GitHub Releases
-1. Download `subtitle-studio-vX.Y.Z.zip` from the [Releases](../../releases) page and unzip it.
-2. Open `chrome://extensions`
-3. Enable **Developer mode** (top right)
-4. Click **Load unpacked** and select the unzipped folder
+### Option 1 — Download from GitHub Releases (Recommended)
+1. Download `subtitle-studio-vX.Y.Z.zip` from the [Releases](https://github.com/FOZAEL/subtitle-studio/releases/latest) page and unzip it.
+2. Open `chrome://extensions` in Chrome (or any Chromium-based browser).
+3. Enable **Developer mode** in the top-right corner.
+4. Click **Load unpacked** and select the unzipped folder.
 
-### From source
-1. Clone this repository
-2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the repository folder
+### Option 2 — Load from Source
+```bash
+git clone https://github.com/FOZAEL/subtitle-studio.git
+```
+Then open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the cloned `subtitle-studio` folder.
 
-## Building & releasing
+---
 
-Run the release build locally (requires Node.js 20+):
+## How It Works
+
+1. **Open a video page** and start playback (or toggle captions) so the page fetches its subtitle track. On a new site, a quiet card asks once whether to **Add site** or **No thanks**.
+2. **Translate in one click** from the on-video card, or click the extension icon to inspect every detected subtitle file (**Download** or **Translate with AI**).
+3. **Configure your key once** in Translator Studio using your own Google Gemini API key (free quota at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)), pick your target language, model, and batch size.
+4. **Watch with translated subtitles** loaded straight onto the `<video>` element, or save the translated `.srt` / `.vtt` file locally.
+
+---
+
+## Privacy & Per-Site Control
+
+- **Empty site list by default:** On-page features (floating dock, quick-translate card, GPU upscaling, HDR output, and loading captions onto the video) run **only on sites you add**. Manage or remove sites anytime in the popup.
+- **Your keys stay on your device:** Gemini and optional ElevenLabs API keys, settings, and your site list are stored locally in `chrome.storage.local`.
+- **Direct requests only:** Subtitle text is sent only to Google's Gemini API when you start a translation (and audio only to ElevenLabs if you generate subtitles from audio). There is no account system, no telemetry, and no backend server of ours in between.
+- **Session-scoped translations:** Up to 5 recent translations per tab are held in session storage and cleared automatically when the tab closes.
+
+---
+
+## Technical Reference
+
+<details>
+<summary><strong>Subtitle detection &amp; supported formats</strong></summary>
+
+<br />
+
+Detection observes network responses across the tab and embedded frames. A response is listed as a subtitle when any of the following matches:
+- Its URL ends in a subtitle file extension (`.srt`, `.vtt`, `.ass`, `.ttml`, etc.).
+- The server returns a subtitle `Content-Type` (`text/vtt`, `application/x-subrip`, …).
+- The page fetches text content (up to 8 MB) that parses as WebVTT, SRT, ASS/SSA, TTML/DFXP, or JSON (`json3`) / XML (`<timedtext>`, `<transcript>`) captions.
+
+TTML, JSON, and XML tracks detected by content are converted to WebVTT automatically so they can be translated and loaded like any `.vtt`. Seek-bar thumbnail preview tracks (`sprite.jpg#xywh=…`, `thumbnails.vtt`, `storyboard….vtt`) are skipped automatically.
+
+*Not covered:* captions muxed inside the video stream, burned-in (hardsubbed) captions, or subtitles split across individual HLS/DASH segments.
+
+</details>
+
+<details>
+<summary><strong>On-page dock &amp; translate card</strong></summary>
+
+<br />
+
+On an added site with a `<video>` element, a minimal black dock (**Anime4K · Exclusive · AI Subtitles · Subtitles**) appears in the corner:
+- **Auto-hides** after ~3 seconds of mouse inactivity and reappears on movement.
+- **Draggable** anywhere on screen—position is saved per site as a viewport percentage so it adapts to window resizes.
+- **Subtitles menu:** load a local `.srt`/`.vtt` file (SRT converts to VTT automatically), re-apply any AI translation made for this tab, or turn subtitles off.
+- **Quick translate card:** offers one-click **Translate**, **Load** (re-apply this tab's newest translation), or **Advanced** (open Translator Studio).
+
+</details>
+
+<details>
+<summary><strong>Elevated capture (GitHub / unpacked build)</strong></summary>
+
+<br />
+
+For sites that refuse direct subtitle fetches, the unpacked build includes an optional Chrome debugger fallback (**off by default**):
+- While off, if no `.srt`/`.vtt` can be read on an added site, the translate card offers a one-time page reload (**Reload now** or **Cancel**), reads the subtitle once, and detaches automatically.
+- Turning on **Elevated capture** in the popup keeps network capture active across tabs. *(Note: the Chrome Web Store package omits the `debugger` permission and uses the standard page-request retry instead.)*
+
+</details>
+
+---
+
+## Building & Releasing
+
+Requires **Node.js 20+** (no `npm install` needed):
 
 ```bash
 node scripts/build-release.mjs
 ```
 
-This validates `manifest.json` and every JS file, then builds two ZIP packages in `dist/` along with `SHA256SUMS.txt`:
-- `dist/subtitle-studio-v<version>.zip` — full extension for unpacked installation (includes Elevated capture)
-- `dist/subtitle-studio-store-v<version>.zip` — Chrome Web Store package (without `debugger` or `downloads` permissions)
+The build script validates `manifest.json`, syntax-checks every `.js` file, and outputs deterministic ZIP archives plus checksums into `dist/`:
 
-To publish a GitHub Release automatically:
-1. Update `"version"` in `manifest.json` and commit on `main`.
-2. Create and push a matching tag (for example `v1.0.0`):
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-3. The [Release workflow](.github/workflows/release.yml) verifies the tag matches `manifest.json`, builds and checks both ZIPs, and attaches them with `SHA256SUMS.txt` to a new GitHub Release.
+| Artifact | Purpose |
+|---|---|
+| `dist/subtitle-studio-v<version>.zip` | Full extension for unpacked GitHub installation (includes Elevated capture) |
+| `dist/subtitle-studio-store-v<version>.zip` | Chrome Web Store package (without `debugger` or `downloads` permissions) |
+| `dist/SHA256SUMS.txt` | SHA-256 verification checksums for both archives |
 
-## The flow
+### Automated Tag Releases
+Pushing a version tag matching `manifest.json` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml):
 
-1. **Open a video page** and start the video (or turn on its captions) so the site fetches its subtitle file. The extension badge shows how many subtitle files were detected.
-2. **Click the extension icon.** Detected subtitles are listed:
-   - **Download** — save the original file.
-   - **Translate with AI** — opens the translator page with the subtitle preloaded.
-   - If a subtitle can't be fetched directly, tick **Capture on refresh** and hit **Refresh**. On an added site, [elevated capture](#elevated-capture) also retries by itself.
-3. **On the translator page**: enter your Gemini API key (free at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)), pick the target language and model, then **Start translation**. Progress, retries, and an activity log are shown; failed/cancelled runs can be **resumed** from the last finished batch.
-4. **Load on video** — pushes the translated subtitles straight onto the `<video>` element in the original tab, if that site is [added](#sites). You can also download the result as `.srt` or `.vtt`.
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
 
-## Detection
+GitHub Actions validates the tag against `manifest.json`, builds and `unzip -t`-verifies both packages, and publishes a GitHub Release with both ZIPs and `SHA256SUMS.txt` attached.
 
-Detection watches the page's network traffic, so it works the same on every site and with any player. A response counts as a subtitle when any of these holds:
+---
 
-- its URL ends in a subtitle file extension (`.srt`, `.vtt`, `.ass`, `.ttml` and others);
-- the server sends it with a subtitle Content-Type (`text/vtt`, `application/x-subrip`, …);
-- the page fetches it and it reads as a subtitle, whatever its URL or type: WebVTT, SRT, ASS/SSA, TTML/DFXP, or the JSON (`json3`) and XML (`<timedtext>`, `<transcript>`) caption formats some players fetch from an API. Only text-like responses up to 8 MB are read, and only their start unless they look like a subtitle.
+## Credits & Licenses
 
-TTML and the JSON and XML caption formats found this way become WebVTT, so they translate and load like any `.vtt`. A file whose URL names it, such as `episode1.ttml`, downloads exactly as the site sent it.
+Third-party libraries, fonts, and shader code used in this project are documented with SHA-256 hashes and licenses in [PROVENANCE.md](PROVENANCE.md):
+- [hls.js](https://github.com/video-dev/hls.js) (Apache-2.0)
+- [Geist &amp; Geist Mono](fonts/LICENSE-Geist.txt) by Vercel (SIL OFL 1.1)
+- [Anime4K](lib/LICENSE-Anime4K.txt) shaders (MIT)
+- [raw-subtitle-downloader](LICENSE-raw-subtitle-downloader.txt) (MIT)
 
-Thumbnail-preview tracks are skipped: WebVTT files whose cues are only images for the seek bar (`sprite.jpg#xywh=…`, `…/12.webp`), with no dialogue. They aren't listed or counted in the badge, and the dock doesn't offer to translate them. The content decides once it's read. Until then, a name such as `thumbnails.vtt`, `thumbs.vtt`, `sprite….vtt` or `storyboard….vtt` does, so a real subtitle with one of those names appears once its text is read.
-
-Not covered: captions carried inside the video stream, subtitles burned into the picture, and subtitles split into HLS/DASH segments (each segment shows up on its own).
-
-## Sites
-
-Everything the extension does *on a page* runs only on sites you add: the floating dock and its translate card, Anime4K, HDR, and loading subtitles onto the video. Detecting, downloading and translating subtitles from the popup work on every site.
-
-- **The list starts empty.** The first time a site plays a video, a small card asks once: **Add site** or **No thanks**. Both answers are remembered.
-- A site is its hostname without `www.`. A player embedded from another domain follows the page it's embedded in.
-- In the popup, **Use on \<site\>** turns the current site on or off, and **Added sites** lists the rest; **×** removes one. A site turned off or removed stays off and doesn't ask again; flip its switch back on to add it.
-- **Reset** (popup header) clears the list, so every site asks again.
-
-## The dock
-
-On an added site with a video, a small dock appears (**Anime4K · Exclusive · AI Subtitles · Subtitles**):
-
-- It **auto-hides after ~3 seconds** of mouse inactivity and **reappears when you move the mouse**.
-- **Drag it anywhere** to reposition it — the position is remembered per site (stored as a viewport percentage, so it survives window resizes and applies to all tabs of that site).
-- **Subtitles** opens:
-  - **Load subtitle file…** — load a local `.srt`/`.vtt` onto the video (SRT is converted to VTT automatically).
-  - **AI translations** — re-apply any translation made for this tab.
-  - **Turn off subtitles**.
-- **Translate card**, above the dock, for the subtitle captured on this page. It uses the translator page's saved key, language and model:
-  - Not translated on this page yet: **Translate**, **Load** (puts this tab's newest translation on the video, e.g. the same episode on another server), and **Advanced** (opens the translator page).
-  - Already translated on this page: **Load \<language\>**.
-  - "This page" means the page's URL and the subtitle file, so the next episode asks to translate even when its subtitle file has the same name.
-
-## Elevated capture
-
-Reads subtitle responses through Chrome's debugger, for sites that won't hand the file to a plain download. Chrome shows its "started debugging this browser" bar while it's attached.
-
-- **Off by default.** While off, it steps in by itself on added sites: when no `.srt`/`.vtt` subtitle on the page can be read, the translate card counts down and reloads the page once with the debugger attached to that tab (**Reload now** or **Cancel**). As soon as the subtitle is read, or after 30 seconds, the debugger detaches and the card asks to translate. Each page gets one attempt.
-- The popup's **Elevated capture** switch keeps it on for every tab. Updating to this version turns that switch off once.
-
-## Notes
-
-- Your Gemini API key, target language, model, and the site list are stored locally via `chrome.storage.local`.
-- Translations are kept per-tab in session storage (up to 5 per tab) and are cleared when the tab closes.
-- Only SRT and VTT can be translated. Caption formats [found by their content](#detection) are converted to VTT first; other detected files (`.ass`, a `.ttml` file named in its URL, …) can still be downloaded.
-- Translation runs on the translator page — keep that tab open while it works. Long files are sent in batches with a delay to respect Gemini free-tier rate limits.
+*Subtitle Studio is not affiliated with Google, ElevenLabs, or any video hosting platform. Use only with content you have the right to watch.*

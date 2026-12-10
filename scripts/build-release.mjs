@@ -26,6 +26,7 @@ const EXCLUDED_TOP_LEVEL = new Set([
   '.gitignore',
   '.gitattributes',
   '.githooks',
+  'assets',
   'dist',
   'docs',
   'publish-ready',

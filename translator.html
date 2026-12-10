@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subtitle Studio — Translator</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="translator.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>Subtitle Studio</h1>
+          <p class="tagline">Translate subtitles with Gemini AI — or generate them from a video with ElevenLabs — then load them on the video.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Step 1: Subtitle -->
+      <section class="card">
+        <div class="card-head">
+          <span class="step-num">1</span>
+          <div>
+            <h2>Subtitle</h2>
+            <p class="card-sub">From the video tab, drop a local .srt / .vtt file, or drop a video to generate subtitles.</p>
+          </div>
+        </div>
+
+        <div id="dropzone" class="dropzone">
+          <svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5ZM5 19h14v2H5v-2Z"/></svg>
+          <div><strong>Drop a subtitle file or a video here</strong> or <button id="browse-btn" class="link-btn" type="button">browse</button></div>
+          <div class="dropzone-hint">.srt / .vtt — or a video/audio file (MP4, MKV, WEBM, MOV, MP3…) to transcribe with ElevenLabs</div>
+        </div>
+        <input id="file-input" type="file" accept=".srt,.vtt,video/*,audio/*,.mkv,.ts,.m2ts" hidden>
+
+        <div id="media-progress" class="media-progress hidden">
+          <div class="media-file">
+            <span id="media-name" class="file-name">video.mp4</span>
+            <button id="media-cancel-btn" class="btn btn-secondary btn-small" type="button">Cancel</button>
+          </div>
+          <ol class="media-steps">
+            <li id="media-step-download" class="media-step" hidden><span class="step-dot"></span>Download stream</li>
+            <li id="media-step-extract" class="media-step"><span class="step-dot"></span>Extract audio</li>
+            <li id="media-step-transcribe" class="media-step"><span class="step-dot"></span>Transcribe (ElevenLabs)</li>
+            <li id="media-step-ready" class="media-step"><span class="step-dot"></span>Ready to translate</li>
+          </ol>
+          <div id="media-status" class="field-hint">Preparing…</div>
+        </div>
+
+        <div id="source-info" class="source-info hidden">
+          <div class="file-pill">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 9h2v2H6v-2Zm4 0h8v2h-8v-2ZM6 9h8v2H6V9Zm10 0h2v2h-2V9Z"/></svg>
+            <div class="file-meta">
+              <div id="source-name" class="file-name">subtitle.srt</div>
+              <div id="source-detail" class="file-detail">—</div>
+            </div>
+            <button id="replace-btn" class="btn btn-secondary btn-small" type="button">Replace</button>
+          </div>
+          <details class="preview-details">
+            <summary>Preview</summary>
+            <pre id="source-preview" dir="auto"></pre>
+          </details>
+        </div>
+
+        <div id="source-error" class="alert alert-error hidden"></div>
+      </section>
+
+      <!-- Step 2: Settings -->
+      <section class="card">
+        <div class="card-head">
+          <span class="step-num">2</span>
+          <div>
+            <h2>Settings</h2>
+            <p class="card-sub">Stored locally on this device.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="api-key">Gemini API key</label>
+          <div class="input-row">
+            <input id="api-key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
+            <button id="toggle-key-btn" class="btn btn-secondary btn-small" type="button">Show</button>
+          </div>
+          <div class="field-hint">Free at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">aistudio.google.com/apikey</a></div>
+        </div>
+
+        <div class="field">
+          <label for="elevenlabs-key">ElevenLabs API key <span class="optional-tag">optional — for video import</span></label>
+          <div class="input-row">
+            <input id="elevenlabs-key" type="password" placeholder="sk_..." autocomplete="off" spellcheck="false">
+            <button id="toggle-elevenlabs-key-btn" class="btn btn-secondary btn-small" type="button">Show</button>
+          </div>
+          <div class="field-hint">Create one at <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">elevenlabs.io/app/settings/api-keys</a> (needs Speech-to-Text access). Billed by audio duration; sent only to ElevenLabs.</div>
+        </div>
+
+        <div class="field-grid field-grid-2">
+          <div class="field">
+            <label for="stt-model">Speech-to-Text model</label>
+            <select id="stt-model"></select>
+          </div>
+          <div class="field">
+            <label for="stt-language">Spoken language</label>
+            <input id="stt-language" type="text" placeholder="Auto-detect (e.g. ja, en, ko)" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="target-language">Translate to</label>
+            <select id="target-language"></select>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="model-select">Model</label>
+              <button id="refresh-models-btn" class="link-btn" type="button" title="Fetch current models from Google AI Studio">Refresh</button>
+            </div>
+            <select id="model-select">
+              <optgroup label="⚡ Fast & Recommended (Low Latency)">
+                <option value="gemini-2.0-flash" selected>Gemini 2.0 Flash (Recommended - Fast)</option>
+                <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash-Lite (Fastest - Low Latency)</option>
+                <option value="gemini-1.5-flash">Gemini 1.5 Flash (Stable - Fast)</option>
+              </optgroup>
+              <optgroup label="🧠 Pro Models (Higher Quality / Slower)">
+                <option value="gemini-1.5-pro">Gemini 1.5 Pro (Pro - Higher Latency)</option>
+              </optgroup>
+              <optgroup label="⚠️ High Traffic / Often Busy (503)">
+                <option value="gemini-3.8-flash" disabled>Gemini 3.8 Flash (Often Busy / 503 Overloaded)</option>
+              </optgroup>
+              <optgroup label="🚫 Deprecated / Unavailable">
+                <option value="gemini-2.5-flash" disabled>Gemini 2.5 Flash (Deprecated)</option>
+                <option value="gemini-2.5-pro" disabled>Gemini 2.5 Pro (Deprecated)</option>
+              </optgroup>
+            </select>
+            <div id="model-status" class="field-hint"></div>
+          </div>
+          <div class="field">
+            <label for="batch-size">Batch size</label>
+            <select id="batch-size">
+              <option value="25">25 lines</option>
+              <option value="50" selected>50 lines</option>
+              <option value="100">100 lines</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Translate -->
+      <section class="card">
+        <div class="card-head">
+          <span class="step-num">3</span>
+          <div>
+            <h2>Translate</h2>
+            <p class="card-sub">Batches are sent with context for consistent phrasing.</p>
+          </div>
+        </div>
+
+        <div class="translate-row">
+          <button id="start-btn" class="btn btn-primary btn-large" type="button" disabled>Start translation</button>
+          <button id="cancel-btn" class="btn btn-secondary btn-large hidden" type="button">Cancel</button>
+        </div>
+
+        <div id="progress-wrap" class="progress-wrap hidden">
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+          <div class="progress-meta">
+            <span id="progress-status">Preparing…</span>
+            <span id="progress-percent">0%</span>
+          </div>
+        </div>
+
+        <div id="translate-error" class="alert alert-error hidden"></div>
+
+        <details id="log-details" class="log-details hidden">
+          <summary>Activity log</summary>
+          <div id="log-list" class="log-list"></div>
+        </details>
+      </section>
+
+      <!-- Step 4: Result -->
+      <section id="result-card" class="card result-card hidden">
+        <div class="card-head">
+          <span class="step-num done">✓</span>
+          <div>
+            <h2>Done</h2>
+            <p id="result-summary" class="card-sub">Translation complete.</p>
+          </div>
+        </div>
+
+        <details class="preview-details" open>
+          <summary>Preview</summary>
+          <pre id="result-preview" dir="auto"></pre>
+        </details>
+
+        <div class="result-actions">
+          <button id="load-video-btn" class="btn btn-primary btn-large" type="button">Load on video</button>
+          <button id="download-srt-btn" class="btn btn-secondary btn-large" type="button">Download .srt</button>
+          <button id="download-vtt-btn" class="btn btn-secondary btn-large" type="button">Download .vtt</button>
+        </div>
+        <div id="load-feedback" class="alert hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="lib/motion.js"></script>
+  <script src="lib/parser.js"></script>
+  <script src="lib/batcher.js"></script>
+  <script src="lib/translator.js"></script>
+  <script src="lib/audio-extractor.js"></script>
+  <script src="lib/media-downloader.js"></script>
+  <script src="lib/transcriber.js"></script>
+  <script src="translator-app.js"></script>
+</body>
+</html>

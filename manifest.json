@@ -1,0 +1,95 @@
+{
+  "manifest_version": 3,
+  "name": "Subtitle Studio",
+  "version": "1.0.0",
+  "description": "Detect and download subtitles from any page, translate them with Gemini AI, and load them onto the video.",
+  "permissions": [
+    "debugger",
+    "declarativeNetRequest",
+    "downloads",
+    "storage",
+    "tabs",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "images/icon16.png",
+      "32": "images/icon32.png",
+      "48": "images/icon48.png",
+      "128": "images/icon128.png",
+      "192": "images/icon192.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "injected.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "lib/motion.js",
+        "lib/hdr-presenter.js",
+        "lib/anime4k-engine.js",
+        "loader.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/Geist-Variable.woff2",
+        "fonts/GeistMono-Variable.woff2",
+        "lib/anime4k-engine.js",
+        "lib/hdr-presenter.js",
+        "lib/hls.min.js",
+        "exclusive-player.html",
+        "exclusive-player.js",
+        "exclusive-player.css"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "images/icon16.png",
+    "32": "images/icon32.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png",
+    "192": "images/icon192.png"
+  }
+}

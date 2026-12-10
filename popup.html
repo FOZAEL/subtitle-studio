@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Subtitle Studio</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>Subtitle Studio</h1>
+      </div>
+      <div class="header-actions">
+        <button id="open-exclusive-player-btn" class="icon-btn" type="button" title="Open Anime4K Exclusive Player">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        </button>
+        <button id="open-translator-btn" class="icon-btn" type="button" title="Open translator">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm7.93 9h-3.02a15.7 15.7 0 0 0-1.2-5.03A8.03 8.03 0 0 1 19.93 11ZM12 4.06c.9 1.2 1.86 3.34 2.18 6.94H9.82c.32-3.6 1.28-5.74 2.18-6.94ZM8.29 5.97A15.7 15.7 0 0 0 7.09 11H4.07a8.03 8.03 0 0 1 4.22-5.03ZM4.07 13h3.02c.16 1.86.58 3.6 1.2 5.03A8.03 8.03 0 0 1 4.07 13ZM12 19.94c-.9-1.2-1.86-3.34-2.18-6.94h4.36c-.32 3.6-1.28 5.74-2.18 6.94Zm3.71-1.91a15.7 15.7 0 0 0 1.2-5.03h3.02a8.03 8.03 0 0 1-4.22 5.03Z"/></svg>
+        </button>
+        <button id="reset-extension-btn" class="icon-btn" type="button" title="Reset extension data">
+          <svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.32 4H3l3.5-3.5L10 9H7.76A5 5 0 1 0 12 7a1 1 0 0 1 0-2Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="card elevated-card" id="site-card">
+      <div class="elevated-row">
+        <div class="elevated-text">
+          <div id="site-title" class="elevated-title">Use on this site</div>
+          <div id="site-copy" class="elevated-copy">Runs the subtitle dock, Anime4K and HDR on this site's videos.</div>
+        </div>
+        <label class="switch">
+          <input id="site-toggle" type="checkbox">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+      <div class="site-list-block">
+        <div class="site-list-head">Added sites</div>
+        <div id="site-list" class="site-list"></div>
+        <div id="no-sites" class="site-empty hidden">None yet. A site asks once when it plays a video.</div>
+      </div>
+    </section>
+
+    <section class="card elevated-card">
+      <div class="elevated-row">
+        <div class="elevated-text">
+          <div class="elevated-title">Anime4K GPU Upscaler</div>
+          <div class="elevated-copy">Real-time WebGL upscaling on the videos of added sites, on your GPU.</div>
+        </div>
+        <label class="switch">
+          <input id="anime4k-toggle" type="checkbox">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+      <div id="popup-gpu-row" class="gpu-box">
+        <div class="gpu-head">
+          <span class="gpu-label">Graphics hardware</span>
+          <span id="popup-gpu-badge" class="mono-badge">Detecting</span>
+        </div>
+        <div id="popup-gpu-name" class="gpu-name">Querying GPU…</div>
+        <div id="popup-gpu-tip" class="gpu-tip hidden">Running on the Intel iGPU. To use NVIDIA: Windows Settings &gt; Display &gt; Graphics &gt; your browser &gt; High performance.</div>
+      </div>
+      <div class="elevated-row preset-row">
+        <div class="elevated-text">
+          <div class="elevated-title">Preset</div>
+          <div class="elevated-copy">Shader quality vs GPU cost.</div>
+        </div>
+        <select id="anime4k-preset-select" class="styled-popup-select">
+          <option value="balanced" selected>Balanced</option>
+          <option value="ultra">Ultra</option>
+          <option value="fast">Fast</option>
+          <option value="sharp">Sharp</option>
+        </select>
+      </div>
+      <div class="elevated-row">
+        <div class="elevated-text">
+          <div class="elevated-title">HDR Output</div>
+          <div id="anime4k-hdr-status" class="elevated-copy">Brighter highlights on HDR displays.</div>
+        </div>
+        <label class="switch">
+          <input id="anime4k-hdr-toggle" type="checkbox">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+      <div id="detected-stream-container" class="elevated-row stream-row hidden">
+        <div class="elevated-text">
+          <div class="elevated-title">
+            <span>Detected stream</span>
+            <span id="detected-stream-badge" class="mono-badge">HLS</span>
+          </div>
+          <div id="detected-stream-url" class="elevated-copy stream-url">Stream detected</div>
+        </div>
+        <button id="play-stream-exclusive-btn" class="btn btn-primary btn-small">Play in 4K</button>
+      </div>
+      <div class="elevated-row" style="margin-top: 12px;">
+        <button id="launch-exclusive-btn" class="btn btn-primary btn-block">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span>Launch Exclusive Player</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card elevated-card">
+      <div class="elevated-row">
+        <div class="elevated-text">
+          <div class="elevated-title">Elevated capture</div>
+          <div class="elevated-copy">Off: steps in by itself for one reload when an added site's subtitle can't be read. On: reads network responses on every tab.</div>
+        </div>
+        <label class="switch">
+          <input id="elevated-toggle" type="checkbox">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+      <div id="elevated-unavailable-note" class="note hidden"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">Detected subtitles</div>
+      <div id="subtitles-list"></div>
+      <div id="no-subtitles" class="empty-state hidden">
+        <div class="empty-title">Nothing detected yet</div>
+        <div class="empty-copy">Play the video or turn on captions so the site loads its subtitle file.</div>
+      </div>
+    </section>
+
+    <div id="refresh-bar" class="refresh-bar hidden">
+      <span id="refresh-summary">Capture will run on refresh.</span>
+      <button id="refresh-btn" class="btn btn-secondary">Refresh</button>
+    </div>
+
+    <section class="section" id="translations-section">
+      <div class="section-title">AI translations</div>
+      <div id="translations-list"></div>
+      <div id="no-translations" class="empty-state slim hidden">
+        Translate a subtitle and it will appear here, ready to load on the video.
+      </div>
+    </section>
+
+    <footer class="footer">
+      <button id="clear-btn" class="btn btn-ghost-danger">Clear all</button>
+    </footer>
+  </div>
+
+  <div id="remember-dialog" class="dialog-backdrop hidden">
+    <div class="dialog">
+      <h2>Remember capture mode?</h2>
+      <p>Use capture mode automatically on this site next time?</p>
+      <div class="dialog-actions">
+        <button id="remember-site-btn" class="btn btn-primary">Remember this site</button>
+        <button id="remember-later-btn" class="btn btn-secondary">Not now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reset-dialog" class="dialog-backdrop hidden">
+    <div class="dialog">
+      <h2>Reset extension data?</h2>
+      <p>Clears detected subtitles, the added and declined sites, remembered capture sites, and the elevated capture state.</p>
+      <div class="dialog-actions">
+        <button id="reset-confirm-btn" class="btn btn-danger">Reset everything</button>
+        <button id="reset-cancel-btn" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/motion.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

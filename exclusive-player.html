@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subtitle Studio — Anime4K Exclusive Player</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="exclusive-player.css">
+</head>
+<body>
+  <div class="player-container" id="player-container">
+    <!-- Top Header / App Bar -->
+    <header class="app-header" id="app-header">
+      <div class="header-left">
+        <a href="#" class="brand-link" title="Subtitle Studio Anime4K">
+          <span class="brand-dot"></span>
+          <span class="brand-title">Subtitle Studio</span>
+          <span class="brand-badge">Anime4K Exclusive</span>
+        </a>
+        <div class="now-playing-title" id="media-title">No video loaded</div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Load Media Buttons -->
+        <button id="btn-open-file" class="top-btn" type="button" title="Open local video file">
+          <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          <span>Open File</span>
+        </button>
+        <button id="btn-open-url" class="top-btn" type="button" title="Open video from URL or Stream">
+          <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+          <span>Open URL</span>
+        </button>
+        <button id="btn-load-sub" class="top-btn" type="button" title="Load subtitle file (.srt, .vtt)">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM6 10h2v2H6zm0 4h8v2H6zm10 0h2v2h-2zm-6-4h8v2h-8z"/></svg>
+          <span>Subtitles</span>
+        </button>
+
+        <div class="divider-v"></div>
+
+        <!-- Shader Preset Quick Picker -->
+        <div class="preset-selector-group">
+          <span class="preset-label">Shader:</span>
+          <select id="shader-preset-select" class="styled-select" title="Anime4K Shader Mode">
+            <option value="ultra">Mode A: Ultra (Multi-Pass HQ)</option>
+            <option value="balanced" selected>Mode B: Balanced (Fast & Sharp)</option>
+            <option value="fast">Mode C: Fast (Low GPU)</option>
+            <option value="sharp">Mode D: Line Sharp Only</option>
+            <option value="off">Off (Original Video)</option>
+          </select>
+        </div>
+
+        <!-- Split Screen Toggle Button -->
+        <button id="btn-split-screen" class="top-btn toggle-btn" type="button" title="Toggle Split-Screen comparison (Key: S)">
+          <svg viewBox="0 0 24 24"><path d="M3 5v14h18V5H3zm8 12H5V7h6v10zm8 0h-6V7h6v10z"/></svg>
+          <span>Split View</span>
+        </button>
+
+        <!-- Stats HUD Toggle -->
+        <button id="btn-toggle-hud" class="top-btn toggle-btn active" type="button" title="Toggle GPU Performance HUD (Key: H)">
+          <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H6v-6h6v6zm7 0h-6v-3h6v3zm0-5h-6V7h6v5z"/></svg>
+          <span>HUD</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hidden Video Source Element -->
+    <video id="video-source" playsinline crossorigin="anonymous" style="display:none;"></video>
+
+    <!-- Video Stage / Canvas Area -->
+    <main class="stage" id="stage">
+      <!-- Main WebGL Display Canvas -->
+      <canvas id="gl-canvas"></canvas>
+
+      <!-- Subtitle Overlay Container -->
+      <div class="subtitles-overlay" id="subtitles-overlay"></div>
+
+      <!-- Split Screen Slider Handle (visible when split view is active) -->
+      <div class="split-slider-line hidden" id="split-slider-line">
+        <div class="split-handle">
+          <svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5V7zm8 0v10l5-5-5-5z"/></svg>
+        </div>
+        <div class="split-label left">Original</div>
+        <div class="split-label right">Anime4K</div>
+      </div>
+
+      <!-- GPU Performance HUD Overlay -->
+      <div class="hud-overlay" id="hud-overlay">
+        <div class="hud-head">
+          <span class="hud-title">GPU</span>
+          <button class="hud-btn" id="hud-collapse" type="button" title="Collapse to FPS chip (H)" aria-label="Collapse GPU info">
+            <svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg>
+          </button>
+          <button class="hud-btn" id="hud-close" type="button" title="Hide GPU info (H)" aria-label="Hide GPU info">
+            <svg viewBox="0 0 24 24"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg>
+          </button>
+        </div>
+        <div class="hud-item"><span class="hud-k">Engine</span><span class="hud-v highlight" id="hud-mode">Anime4K Balanced</span></div>
+        <div class="hud-item"><span class="hud-k">GPU</span><span class="hud-v highlight" id="hud-gpu">Detecting...</span></div>
+        <div class="hud-item hud-keep"><span class="hud-k">FPS</span><span class="hud-v" id="hud-fps">0 FPS</span></div>
+        <div class="hud-item hud-keep"><span class="hud-k">Render</span><span class="hud-v" id="hud-time">0 ms</span></div>
+        <div class="hud-item"><span class="hud-k">Input</span><span class="hud-v" id="hud-in-res">-- x --</span></div>
+        <div class="hud-item"><span class="hud-k">Target</span><span class="hud-v" id="hud-out-res">-- x --</span></div>
+      </div>
+
+      <!-- Drag & Drop Overlay Prompt -->
+      <div class="dropzone-prompt" id="dropzone-prompt">
+        <div class="dropzone-card">
+          <div class="drop-icon">
+            <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+          </div>
+          <h2>Drop Video or Subtitle File Here</h2>
+          <p>Supports MP4, MKV, WebM, MOV video and .SRT, .VTT subtitles</p>
+          <div class="drop-actions">
+            <button class="btn btn-primary" id="btn-browse-file" type="button">Select Local File</button>
+            <button class="btn btn-secondary" id="btn-prompt-url" type="button">Enter Stream URL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Large Center Play/Pause Indicator -->
+      <div class="center-play-badge" id="center-play-badge">
+        <svg viewBox="0 0 24 24" id="center-play-icon"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </main>
+
+    <!-- Bottom Media Player Controls -->
+    <footer class="player-controls" id="player-controls">
+      <!-- Progress / Seek Bar -->
+      <div class="timeline-container" id="timeline-container">
+        <div class="timeline-track">
+          <div class="timeline-buffer" id="timeline-buffer"></div>
+          <div class="timeline-played" id="timeline-played"></div>
+          <div class="timeline-thumb" id="timeline-thumb"></div>
+        </div>
+        <div class="timeline-tooltip" id="timeline-tooltip">00:00</div>
+      </div>
+
+      <div class="controls-bar">
+        <!-- Left Controls -->
+        <div class="ctrl-group left">
+          <!-- Play / Pause -->
+          <button id="ctrl-play" class="ctrl-btn" type="button" title="Play/Pause (Space)">
+            <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" class="hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+
+          <!-- Volume / Mute -->
+          <div class="volume-group">
+            <button id="ctrl-volume" class="ctrl-btn" type="button" title="Mute/Unmute (M)">
+              <svg id="icon-vol-high" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+              <svg id="icon-vol-mute" class="hidden" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+            </button>
+            <input type="range" id="ctrl-volume-slider" min="0" max="1" step="0.05" value="1" class="volume-slider">
+          </div>
+
+          <!-- Time Display -->
+          <div class="time-display">
+            <span id="time-current">00:00</span>
+            <span class="time-divider">/</span>
+            <span id="time-duration">00:00</span>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="ctrl-group right">
+          <!-- Subtitles Menu Button -->
+          <div class="popover-wrapper">
+            <button id="ctrl-subtitles-btn" class="ctrl-btn" type="button" title="Subtitles & AI Translations">
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM6 10h2v2H6zm0 4h8v2H6zm10 0h2v2h-2zm-6-4h8v2h-8z"/></svg>
+            </button>
+            <div class="popover-menu hidden" id="subtitles-popover">
+              <div class="popover-title">Subtitles</div>
+              <div class="popover-list" id="subtitles-list">
+                <button class="popover-item active" data-sub-idx="-1">Off</button>
+              </div>
+              <div class="popover-divider"></div>
+              <div class="popover-title">AI Translations</div>
+              <div class="popover-list" id="ai-translations-list">
+                <div class="popover-empty">No stored translations</div>
+              </div>
+              <div class="popover-divider"></div>
+              <button class="popover-item" id="popover-load-sub-file">Load Subtitle File (.srt / .vtt)…</button>
+            </div>
+          </div>
+
+          <!-- Speed Menu Button -->
+          <div class="popover-wrapper">
+            <button id="ctrl-speed-btn" class="ctrl-btn text-btn" type="button" title="Playback Speed">
+              <span id="speed-display">1.0x</span>
+            </button>
+            <div class="popover-menu hidden" id="speed-popover">
+              <div class="popover-title">Playback Speed</div>
+              <button class="popover-item" data-speed="0.5">0.5x</button>
+              <button class="popover-item" data-speed="0.75">0.75x</button>
+              <button class="popover-item active" data-speed="1.0">1.0x (Normal)</button>
+              <button class="popover-item" data-speed="1.25">1.25x</button>
+              <button class="popover-item" data-speed="1.5">1.5x</button>
+              <button class="popover-item" data-speed="2.0">2.0x</button>
+            </div>
+          </div>
+
+          <!-- Shader Settings Panel Button -->
+          <div class="popover-wrapper">
+            <button id="ctrl-shader-btn" class="ctrl-btn" type="button" title="Anime4K Settings">
+              <svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97 0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1 0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66z"/></svg>
+            </button>
+            <div class="popover-menu popover-wide hidden" id="shader-popover">
+              <div class="popover-title">Anime4K Settings</div>
+              <div class="popover-gpu-box" id="shader-gpu-box" style="padding: 7px 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; margin-bottom: 10px; font-size: 11px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;">
+                  <span style="color: #8C8C8C; font: 600 10px var(--ms-mono); text-transform: uppercase; letter-spacing: .08em;">GPU Acceleration</span>
+                  <span id="shader-gpu-badge" class="badge" style="font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 700; background: #262626; color: #FAFAFA;">Detecting</span>
+                </div>
+                <div id="shader-gpu-name" style="color: #FAFAFA; font-weight: 600; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Querying hardware...</div>
+                <div id="shader-gpu-hint" class="hidden" style="color: #FBBF24; font-size: 10px; margin-top: 3px; line-height: 1.3;">Default Intel iGPU active. To use NVIDIA: Windows Settings > Graphics > High Performance.</div>
+              </div>
+              <div class="popover-row">
+                <span class="row-label">Line Strength:</span>
+                <input type="range" id="slider-strength" min="0.2" max="2.0" step="0.1" value="1.0" class="styled-range">
+                <span class="row-val" id="val-strength">1.0x</span>
+              </div>
+              <div class="popover-row">
+                <span class="row-label">Target Res:</span>
+                <select id="select-target-res" class="styled-select-sm">
+                  <option value="auto" selected>Auto</option>
+                  <option value="1080p">1080p</option>
+                  <option value="1440p">1440p (2K)</option>
+                  <option value="4k">4K (2160p)</option>
+                  <option value="2.0">2.0x Native</option>
+                </select>
+              </div>
+              <div class="popover-row">
+                <span class="row-label">Anti-Aliasing:</span>
+                <label class="switch-sm">
+                  <input type="checkbox" id="toggle-fxaa" checked>
+                  <span class="slider-sm"></span>
+                </label>
+              </div>
+              <div class="popover-title" style="margin-top: 10px;">HDR (Auto HDR)</div>
+              <div class="popover-row">
+                <span class="row-label">HDR Output:</span>
+                <label class="switch-sm">
+                  <input type="checkbox" id="toggle-hdr">
+                  <span class="slider-sm"></span>
+                </label>
+              </div>
+              <div class="popover-row">
+                <span class="row-label">Highlights:</span>
+                <input type="range" id="slider-hdr-peak" min="1.2" max="5" step="0.1" value="2.5" class="styled-range">
+                <span class="row-val" id="val-hdr-peak">2.5x</span>
+              </div>
+              <div class="popover-row">
+                <span class="row-label">Color Pop:</span>
+                <input type="range" id="slider-hdr-color" min="0" max="1" step="0.05" value="0.4" class="styled-range">
+                <span class="row-val" id="val-hdr-color">40%</span>
+              </div>
+              <div id="hdr-status" style="font-size: 10.5px; color: #8C8C8C; line-height: 1.35; margin-top: 4px;"></div>
+            </div>
+          </div>
+
+          <!-- Picture in Picture -->
+          <button id="ctrl-pip" class="ctrl-btn" type="button" title="Picture in Picture (P)">
+            <svg viewBox="0 0 24 24"><path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg>
+          </button>
+
+          <!-- Fullscreen Toggle -->
+          <button id="ctrl-fullscreen" class="ctrl-btn" type="button" title="Fullscreen (F)">
+            <svg id="icon-fs-enter" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            <svg id="icon-fs-exit" class="hidden" viewBox="0 0 24 24"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Open URL Modal Dialog -->
+  <div class="modal-backdrop hidden" id="modal-url">
+    <div class="modal-card">
+      <h3>Open Video from URL</h3>
+      <p>Enter any direct video stream (MP4, WebM, HLS m3u8) or blob URL:</p>
+      <input type="url" id="input-stream-url" placeholder="https://example.com/video.mp4" class="styled-input">
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btn-cancel-url" type="button">Cancel</button>
+        <button class="btn btn-primary" id="btn-confirm-url" type="button">Load & Play</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input Elements -->
+  <input type="file" id="file-input-video" accept="video/*,.mkv,.ts,.webm,.mp4" style="display:none;">
+  <input type="file" id="file-input-subtitle" accept=".vtt,.srt" style="display:none;">
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="lib/hls.min.js"></script>
+  <script src="lib/motion.js"></script>
+  <script src="lib/hdr-presenter.js"></script>
+  <script src="lib/anime4k-engine.js"></script>
+  <script src="exclusive-player.js"></script>
+</body>
+</html>

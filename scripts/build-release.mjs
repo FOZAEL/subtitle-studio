@@ -29,6 +29,7 @@ const EXCLUDED_TOP_LEVEL = new Set([
   'assets',
   'dist',
   'docs',
+  'privacy-policy.html',
   'publish-ready',
   'scripts',
   'AGENTS.md',
